@@ -1,0 +1,270 @@
+/* Estilos de la página de búsqueda */
+
+.busqueda-section {
+    padding: 60px 0 75px;
+}
+
+/* Filtros */
+
+.filtros {
+    background-color: #FFFFFF;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    align-items: end;
+}
+
+.filtro-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filtro-texto {
+    grid-column: 1 / -1;
+}
+
+.filtro-grupo label {
+    font-weight: bold;
+    color: #303B38;
+    font-size: 14px;
+}
+
+.filtro-grupo input,
+.filtro-grupo select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #D5DDD8;
+    border-radius: 8px;
+    font-size: 15px;
+    background-color: #FFFFFF;
+    color: #303B38;
+    outline: none;
+}
+
+.filtro-grupo input:focus,
+.filtro-grupo select:focus {
+    border-color: #397D72;
+    box-shadow: 0 0 0 3px rgba(57, 125, 114, 0.12);
+}
+
+.filtro-acciones {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn-buscar {
+    padding: 13px 30px;
+    background-color: #397D72;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-buscar:hover {
+    background-color: #2D6259;
+}
+
+.btn-limpiar {
+    color: #397D72;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Resultados */
+
+.resultados-encabezado {
+    margin: 40px 0 20px;
+}
+
+.resultados-encabezado h3 {
+    font-size: 20px;
+}
+
+.resultados {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+}
+
+.mascota-card {
+    background-color: #FFFFFF;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+}
+
+.mascota-foto {
+    position: relative;
+    height: 150px;
+    background-color: #E6EFEA;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 64px;
+}
+
+/* Etiqueta de perdida o encontrada */
+.etiqueta {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.etiqueta-perdida {
+    background-color: #F6DCD0;
+    color: #9A3F1F;
+}
+
+.etiqueta-encontrada {
+    background-color: #D4EAE4;
+    color: #22594F;
+}
+
+.mascota-info {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.mascota-info h3 {
+    font-size: 20px;
+}
+
+.mascota-datos {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 14px;
+    color: #303B38;
+}
+
+.mascota-descripcion {
+    color: #66716D;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.mascota-contacto {
+    font-size: 13px;
+    color: #66716D;
+}
+
+/* Posibles coincidencias */
+
+.coincidencias {
+    margin-top: auto;
+    border-top: 1px solid #E6EFEA;
+    padding-top: 12px;
+}
+
+.coincidencias summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: #397D72;
+    font-size: 14px;
+}
+
+.coincidencia-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #F7F4ED;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.coincidencia-icono {
+    font-size: 26px;
+}
+
+.coincidencia-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    font-size: 13px;
+}
+
+.coincidencia-texto span {
+    color: #66716D;
+}
+
+.coincidencia-puntaje {
+    background-color: #397D72;
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.sin-coincidencias {
+    margin-top: auto;
+    border-top: 1px solid #E6EFEA;
+    padding-top: 12px;
+    font-size: 13px;
+    color: #66716D;
+}
+
+.sin-resultados {
+    background-color: #FFFFFF;
+    padding: 50px 25px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.sin-resultados-icono {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.sin-resultados p {
+    color: #66716D;
+    margin-top: 10px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+
+    .filtros {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Celular */
+@media (max-width: 480px) {
+
+    .busqueda-section {
+        padding: 40px 0 50px;
+    }
+
+    .filtros {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    .btn-buscar {
+        width: 100%;
+    }
+}
