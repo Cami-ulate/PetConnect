@@ -1,0 +1,25 @@
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales
+*.log
+*.tmp
+*.bak
+
+# Archivos de configuración privados
+.env
+.env.*
+!.env.example
+
+# Dependencias
+/vendor/
+
+# Archivos temporales de editores
+.vscode/
+.idea/
+
+# Configuración local de la base de datos
+/config/database.php
