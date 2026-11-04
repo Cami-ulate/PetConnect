@@ -12,7 +12,7 @@
     border-radius: 18px;
     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 18px;
     align-items: end;
 }
@@ -21,10 +21,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-}
-
-.filtro-texto {
-    grid-column: 1 / -1;
 }
 
 .filtro-grupo label {
@@ -116,6 +112,12 @@
     font-size: 64px;
 }
 
+.mascota-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 /* Etiqueta de perdida o encontrada */
 .etiqueta {
     position: absolute;
@@ -165,64 +167,6 @@
 }
 
 .mascota-contacto {
-    font-size: 13px;
-    color: #66716D;
-}
-
-/* Posibles coincidencias */
-
-.coincidencias {
-    margin-top: auto;
-    border-top: 1px solid #E6EFEA;
-    padding-top: 12px;
-}
-
-.coincidencias summary {
-    cursor: pointer;
-    font-weight: bold;
-    color: #397D72;
-    font-size: 14px;
-}
-
-.coincidencia-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background-color: #F7F4ED;
-    padding: 12px;
-    border-radius: 10px;
-    margin-top: 10px;
-}
-
-.coincidencia-icono {
-    font-size: 26px;
-}
-
-.coincidencia-texto {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    flex: 1;
-    font-size: 13px;
-}
-
-.coincidencia-texto span {
-    color: #66716D;
-}
-
-.coincidencia-puntaje {
-    background-color: #397D72;
-    color: #FFFFFF;
-    font-weight: bold;
-    font-size: 13px;
-    padding: 6px 10px;
-    border-radius: 8px;
-}
-
-.sin-coincidencias {
-    margin-top: auto;
-    border-top: 1px solid #E6EFEA;
-    padding-top: 12px;
     font-size: 13px;
     color: #66716D;
 }

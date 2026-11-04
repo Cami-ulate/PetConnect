@@ -1,7 +1,11 @@
 <?php
 require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/busqueda-funciones.php';
-require_once __DIR__ . '/../includes/datos-ejemplo.php';
+
+// Opciones de los filtros que vienen de la base de datos
+$tiposAnimal = obtenerTiposAnimal($conexion);
+$provincias = obtenerProvincias($conexion);
 
 // Filtros elegidos
 $filtros = [
@@ -9,14 +13,14 @@ $filtros = [
     'tipo' => leerFiltro('tipo', $tiposAnimal),
     'color' => leerFiltro('color', $colores),
     'sexo' => leerFiltro('sexo', $sexos),
+    'tamano' => leerFiltro('tamano', $tamanos),
     'provincia' => leerFiltro('provincia', $provincias),
-    'texto' => mb_substr(trim($_GET['texto'] ?? ''), 0, 60),
 ];
 
 $hayFiltros = implode('', $filtros) !== '';
 
 // Resultados
-$resultados = filtrarReportes($reportes, $filtros);
+$resultados = buscarReportes($conexion, $filtros);
 
 // Opciones de cada select
 function opciones($lista, $seleccionado)
@@ -53,25 +57,13 @@ function opciones($lista, $seleccionado)
                 <span>Buscar mascotas</span>
                 <h2>Encuentra a quien estás buscando</h2>
                 <p>
-                    Filtra los reportes por tipo de animal, color, sexo y
-                    ubicación. Te mostramos también las posibles coincidencias
-                    entre mascotas perdidas y encontradas.
+                    Filtra los reportes por tipo de animal, color, sexo,
+                    tamaño y ubicación, y compara los resultados.
                 </p>
             </div>
 
             <!-- Filtros -->
             <form class="filtros" method="GET" action="">
-
-                <div class="filtro-grupo filtro-texto">
-                    <label for="texto">Palabra clave</label>
-                    <input
-                        type="text"
-                        id="texto"
-                        name="texto"
-                        maxlength="60"
-                        placeholder="Nombre, raza, collar, cantón..."
-                        value="<?php echo e($filtros['texto']); ?>">
-                </div>
 
                 <div class="filtro-grupo">
                     <label for="reporte">Reporte</label>
@@ -107,6 +99,14 @@ function opciones($lista, $seleccionado)
                     <select id="sexo" name="sexo">
                         <option value="">Todos</option>
                         <?php opciones($sexos, $filtros['sexo']); ?>
+                    </select>
+                </div>
+
+                <div class="filtro-grupo">
+                    <label for="tamano">Tamaño</label>
+                    <select id="tamano" name="tamano">
+                        <option value="">Todos</option>
+                        <?php opciones($tamanos, $filtros['tamano']); ?>
                     </select>
                 </div>
 
@@ -153,12 +153,17 @@ function opciones($lista, $seleccionado)
 
                     <!-- Tarjeta de cada mascota -->
                     <?php foreach ($resultados as $reporte): ?>
-                        <?php $coincidencias = buscarCoincidencias($reporte, $reportes); ?>
 
                         <article class="mascota-card">
 
                             <div class="mascota-foto">
-                                <span><?php echo iconoAnimal($reporte['tipo_animal']); ?></span>
+                                <?php if (!empty($reporte['ruta_foto'])): ?>
+                                    <img
+                                        src="<?php echo BASE_URL . '/' . e($reporte['ruta_foto']); ?>"
+                                        alt="Foto de la mascota">
+                                <?php else: ?>
+                                    <span><?php echo iconoAnimal($reporte['tipo_animal']); ?></span>
+                                <?php endif; ?>
 
                                 <span class="etiqueta etiqueta-<?php echo e($reporte['tipo_reporte']); ?>">
                                     <?php echo $reporte['tipo_reporte'] === 'perdida' ? 'Perdida' : 'Encontrada'; ?>
@@ -169,16 +174,17 @@ function opciones($lista, $seleccionado)
 
                                 <h3>
                                     <?php
-                                    echo $reporte['nombre'] !== ''
+                                    echo !empty($reporte['nombre'])
                                         ? e($reporte['nombre'])
                                         : e($reporte['tipo_animal']) . ' sin identificar';
                                     ?>
                                 </h3>
 
                                 <ul class="mascota-datos">
-                                    <li><strong>Tipo:</strong> <?php echo e($reporte['tipo_animal']); ?> · <?php echo e($reporte['raza']); ?></li>
+                                    <li><strong>Tipo:</strong> <?php echo e($reporte['tipo_animal']); ?><?php echo !empty($reporte['raza']) ? ' · ' . e($reporte['raza']) : ''; ?></li>
                                     <li><strong>Color:</strong> <?php echo e($reporte['color']); ?></li>
                                     <li><strong>Sexo:</strong> <?php echo e($reporte['sexo']); ?></li>
+                                    <li><strong>Tamaño:</strong> <?php echo e($reporte['tamano'] ?? 'Sin dato'); ?></li>
                                     <li><strong>Ubicación:</strong> <?php echo e($reporte['canton']); ?>, <?php echo e($reporte['provincia']); ?></li>
                                     <li><strong>Fecha:</strong> <?php echo formatearFecha($reporte['fecha_evento']); ?></li>
                                 </ul>
@@ -188,44 +194,8 @@ function opciones($lista, $seleccionado)
                                 </p>
 
                                 <p class="mascota-contacto">
-                                    Reportado por <?php echo e($reporte['contacto']); ?>
+                                    Contacto: <?php echo e($reporte['contacto']); ?> · <?php echo e($reporte['telefono']); ?>
                                 </p>
-
-                                <!-- Posibles coincidencias -->
-                                <?php if (!empty($coincidencias)): ?>
-
-                                    <details class="coincidencias">
-                                        <summary>
-                                            💚 <?php echo count($coincidencias); ?>
-                                            <?php echo count($coincidencias) === 1 ? 'posible coincidencia' : 'posibles coincidencias'; ?>
-                                        </summary>
-
-                                        <?php foreach ($coincidencias as $c): ?>
-                                            <div class="coincidencia-item">
-                                                <span class="coincidencia-icono"><?php echo iconoAnimal($c['tipo_animal']); ?></span>
-
-                                                <div class="coincidencia-texto">
-                                                    <strong>
-                                                        <?php echo $c['tipo_reporte'] === 'perdida' ? 'Perdida' : 'Encontrada'; ?>:
-                                                        <?php echo $c['nombre'] !== '' ? e($c['nombre']) : e($c['tipo_animal']) . ' sin identificar'; ?>
-                                                    </strong>
-                                                    <span>
-                                                        <?php echo e($c['color']); ?> · <?php echo e($c['sexo']); ?> ·
-                                                        <?php echo e($c['canton']); ?>, <?php echo e($c['provincia']); ?> ·
-                                                        <?php echo formatearFecha($c['fecha_evento']); ?>
-                                                    </span>
-                                                </div>
-
-                                                <span class="coincidencia-puntaje"><?php echo $c['puntaje']; ?>%</span>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </details>
-
-                                <?php else: ?>
-
-                                    <p class="sin-coincidencias">Sin coincidencias por ahora.</p>
-
-                                <?php endif; ?>
 
                             </div>
 

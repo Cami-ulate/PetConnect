@@ -2,6 +2,11 @@
 
 // Funciones de la página de búsqueda
 
+// Opciones fijas de los filtros
+$colores = ['Negro', 'Blanco', 'Café', 'Gris', 'Amarillo', 'Verde', 'Atigrado', 'Manchado', 'Tricolor'];
+$sexos = ['Macho', 'Hembra', 'Desconocido'];
+$tamanos = ['Pequeño', 'Mediano', 'Grande'];
+
 // Limpia el texto antes de mostrarlo
 function e($texto)
 {
@@ -16,111 +21,83 @@ function leerFiltro($nombre, $opciones)
     return in_array($valor, $opciones, true) ? $valor : '';
 }
 
-// Filtra los reportes
-function filtrarReportes($reportes, $filtros)
+// Tipos de animal guardados en la base de datos
+function obtenerTiposAnimal($conexion)
 {
-    return array_values(array_filter($reportes, function ($reporte) use ($filtros) {
+    $resultado = $conexion->query("SELECT nombre FROM tipos_animal ORDER BY id_tipo");
 
-        if ($filtros['reporte'] !== '' && $reporte['tipo_reporte'] !== $filtros['reporte']) {
-            return false;
-        }
-
-        if ($filtros['tipo'] !== '' && $reporte['tipo_animal'] !== $filtros['tipo']) {
-            return false;
-        }
-
-        if ($filtros['color'] !== '' && $reporte['color'] !== $filtros['color']) {
-            return false;
-        }
-
-        if ($filtros['sexo'] !== '' && $reporte['sexo'] !== $filtros['sexo']) {
-            return false;
-        }
-
-        if ($filtros['provincia'] !== '' && $reporte['provincia'] !== $filtros['provincia']) {
-            return false;
-        }
-
-        // Palabra clave
-        if ($filtros['texto'] !== '') {
-            $contenido = $reporte['nombre'] . ' ' . $reporte['raza'] . ' '
-                . $reporte['caracteristicas'] . ' ' . $reporte['canton'];
-
-            if (mb_stripos($contenido, $filtros['texto']) === false) {
-                return false;
-            }
-        }
-
-        return true;
-    }));
+    return array_column($resultado->fetchAll(), 'nombre');
 }
 
-// Puntaje de coincidencia entre una perdida y una encontrada (0 a 100)
-// Color 35, sexo 25, provincia 25, fecha cercana 15
-function puntajeCoincidencia($a, $b)
+// Provincias guardadas en la base de datos
+function obtenerProvincias($conexion)
 {
-    if ($a['tipo_reporte'] === $b['tipo_reporte']) {
-        return 0;
-    }
+    $resultado = $conexion->query("SELECT DISTINCT provincia FROM ubicaciones ORDER BY provincia");
 
-    if ($a['tipo_animal'] !== $b['tipo_animal']) {
-        return 0;
-    }
-
-    $puntaje = 0;
-
-    if ($a['color'] === $b['color']) {
-        $puntaje += 35;
-    }
-
-    if ($a['sexo'] === $b['sexo']) {
-        $puntaje += 25;
-    } elseif ($a['sexo'] === 'Desconocido' || $b['sexo'] === 'Desconocido') {
-        $puntaje += 10;
-    }
-
-    if ($a['provincia'] === $b['provincia']) {
-        $puntaje += 25;
-    }
-
-    // Diferencia en días
-    $dias = abs(strtotime($a['fecha_evento']) - strtotime($b['fecha_evento'])) / 86400;
-
-    if ($dias <= 15) {
-        $puntaje += 15;
-    }
-
-    return $puntaje;
+    return array_column($resultado->fetchAll(), 'provincia');
 }
 
-// Busca las posibles coincidencias de un reporte
-function buscarCoincidencias($reporte, $todos, $minimo = 60)
+// Busca los reportes activos según los filtros
+function buscarReportes($conexion, $filtros)
 {
-    $coincidencias = [];
+    $sql = "SELECT r.id_reporte, r.tipo_reporte, r.fecha_evento, r.ruta_foto,
+                   m.nombre, m.raza, m.color, m.sexo, m.tamano, m.caracteristicas,
+                   t.nombre AS tipo_animal, u.provincia, u.canton,
+                   us.nombre AS contacto, us.telefono
+            FROM reportes r
+            JOIN mascotas m     ON m.id_mascota = r.id_mascota
+            JOIN tipos_animal t ON t.id_tipo = m.id_tipo
+            JOIN ubicaciones u  ON u.id_ubicacion = r.id_ubicacion
+            JOIN usuarios us    ON us.id_usuario = r.id_usuario
+            WHERE r.estado = 'activo'";
 
-    foreach ($todos as $otro) {
-        $puntaje = puntajeCoincidencia($reporte, $otro);
+    $parametros = [];
 
-        if ($puntaje >= $minimo) {
-            $otro['puntaje'] = $puntaje;
-            $coincidencias[] = $otro;
-        }
+    // Cada filtro se agrega solo si se eligió
+    if ($filtros['reporte'] !== '') {
+        $sql .= " AND r.tipo_reporte = ?";
+        $parametros[] = $filtros['reporte'];
     }
 
-    usort($coincidencias, function ($x, $y) {
-        return $y['puntaje'] <=> $x['puntaje'];
-    });
+    if ($filtros['tipo'] !== '') {
+        $sql .= " AND t.nombre = ?";
+        $parametros[] = $filtros['tipo'];
+    }
 
-    return $coincidencias;
+    if ($filtros['color'] !== '') {
+        $sql .= " AND m.color = ?";
+        $parametros[] = $filtros['color'];
+    }
+
+    if ($filtros['sexo'] !== '') {
+        $sql .= " AND m.sexo = ?";
+        $parametros[] = $filtros['sexo'];
+    }
+
+    if ($filtros['tamano'] !== '') {
+        $sql .= " AND m.tamano = ?";
+        $parametros[] = $filtros['tamano'];
+    }
+
+    if ($filtros['provincia'] !== '') {
+        $sql .= " AND u.provincia = ?";
+        $parametros[] = $filtros['provincia'];
+    }
+
+    $sql .= " ORDER BY r.fecha_evento DESC";
+
+    $consulta = $conexion->prepare($sql);
+    $consulta->execute($parametros);
+
+    return $consulta->fetchAll();
 }
 
-// Ícono de cada animal (mientras no hay fotos)
+// Ícono de cada animal (si el reporte no tiene foto)
 function iconoAnimal($tipo)
 {
     $iconos = [
         'Perro' => '🐶',
         'Gato' => '🐱',
-        'Conejo' => '🐰',
         'Ave' => '🦜',
     ];
 

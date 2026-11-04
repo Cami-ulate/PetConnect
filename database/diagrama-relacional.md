@@ -8,9 +8,6 @@ erDiagram
     tipos_animal ||--o{ mascotas : "clasifica"
     mascotas ||--|| reportes : "se describe en"
     ubicaciones ||--o{ reportes : "ocurre en"
-    reportes ||--o{ fotos : "tiene"
-    reportes ||--o{ coincidencias : "perdida"
-    reportes ||--o{ coincidencias : "encontrada"
 
     usuarios {
         int id_usuario PK
@@ -51,24 +48,9 @@ erDiagram
         enum tipo_reporte "perdida o encontrada"
         date fecha_evento
         varchar direccion_detalle
+        varchar ruta_foto
         enum estado "activo, resuelto, cerrado"
         datetime fecha_publicacion
-    }
-
-    fotos {
-        int id_foto PK
-        int id_reporte FK
-        varchar ruta_archivo
-        datetime fecha_subida
-    }
-
-    coincidencias {
-        int id_coincidencia PK
-        int id_reporte_perdida FK
-        int id_reporte_encontrada FK
-        tinyint puntaje "0 a 100"
-        enum estado "pendiente, confirmada, descartada"
-        datetime fecha_deteccion
     }
 ```
 
@@ -80,27 +62,24 @@ erDiagram
 | tipos_animal → mascotas | 1 a muchos | Cada mascota es de un tipo (perro, gato, etc.). |
 | mascotas → reportes | 1 a 1 | Cada reporte describe a una mascota. |
 | ubicaciones → reportes | 1 a muchos | Cada reporte indica dónde se perdió o encontró la mascota. |
-| reportes → fotos | 1 a muchos | Un reporte puede tener varias fotografías. |
-| reportes → coincidencias | 1 a muchos (dos veces) | Une un reporte de mascota perdida con uno de mascota encontrada. |
 
 ## Revisión de tablas y funcionalidades
 
 | Funcionalidad | Tablas que la cubren |
 |---|---|
-| Registro de usuario e inicio de sesión (Integrante 2) | `usuarios` (correo único y contraseña guardada como hash) |
+| Registro de usuario e inicio de sesión (Integrante 2) | `usuarios` |
 | Formulario de mascotas perdidas y encontradas (Integrante 3) | `reportes.tipo_reporte` + `mascotas` |
-| Características, fotografías, fecha y ubicación (Integrante 3) | `mascotas`, `fotos`, `reportes.fecha_evento`, `ubicaciones` |
+| Características, fotografía, fecha y ubicación (Integrante 3) | `mascotas`, `reportes.ruta_foto`, `reportes.fecha_evento`, `ubicaciones` |
 | Consultar y administrar los reportes propios (Integrante 3) | `reportes.id_usuario` y `reportes.estado` |
-| Filtros por tipo de animal, color, sexo y ubicación (Integrante 4) | `tipos_animal`, `mascotas.color`, `mascotas.sexo`, `ubicaciones` |
-| Resultados y posibles coincidencias (Integrante 4) | `coincidencias` (puntaje y estado de cada pareja perdida/encontrada) |
+| Búsqueda con filtros por tipo, color, sexo, tamaño y ubicación (Integrante 4) | `tipos_animal`, `mascotas.color`, `mascotas.sexo`, `mascotas.tamano`, `ubicaciones` |
 
-## Posibles coincidencias
+## Fotografía
 
-Se compara una mascota perdida con una encontrada del mismo tipo de animal:
+Cada reporte tiene una sola foto. En `reportes.ruta_foto` se guarda la ruta
+de la imagen (por ejemplo `assets/img/reportes/foto1.jpg`), no la imagen.
 
-- Mismo color: 35 puntos
-- Mismo sexo: 25 puntos (10 si uno de los dos es "Desconocido")
-- Misma provincia: 25 puntos
-- Fechas con 15 días o menos de diferencia: 15 puntos
+## Búsqueda
 
-Con 60 puntos o más se muestra como posible coincidencia.
+La búsqueda funciona solo con filtros. Por ejemplo: perro + negro + grande
+muestra todos los reportes que cumplen esos filtros, y cada usuario compara
+los resultados.
