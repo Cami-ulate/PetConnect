@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/database.php';
+
 
 $errores = [];
 $mensajeExito = "";
@@ -22,8 +24,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errores[] = "Ingresa un correo electrónico válido.";
     }
 
-    if (!preg_match('/^[0-9+\s()-]{8,20}$/', $telefono)) {
-        $errores[] = "Ingresa un número de teléfono válido.";
+    if (!preg_match('/^[0-9]{8}$/', $telefono)) {
+        $errores[] = "Ingresa un número de teléfono válido de 8 dígitos.";
     }
 
     if (strlen($password) < 8) {
@@ -36,16 +38,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (empty($errores)) {
 
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        $consulta = $conexion->prepare(
+            "SELECT id_usuario FROM usuarios WHERE correo = ?"
+        );
 
-        $mensajeExito = "Los datos fueron validados correctamente. "
-            . "El registro está listo para conectarse con la base de datos.";
+        $consulta->bind_param("s", $correo);
+        $consulta->execute();
+        $consulta->store_result();
 
-        // Todavía no se guardan los datos.
-        // La inserción se realizará cuando esté disponible MySQL.
+        if ($consulta->num_rows > 0) {
+
+            $errores[] = "Este correo electrónico ya está registrado.";
+        } else {
+
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            $insertar = $conexion->prepare(
+                "INSERT INTO usuarios (nombre, correo, telefono, password_hash)
+             VALUES (?, ?, ?, ?)"
+            );
+
+            $insertar->bind_param(
+                "ssss",
+                $nombre,
+                $correo,
+                $telefono,
+                $passwordHash
+            );
+
+            if ($insertar->execute()) {
+
+                $mensajeExito = "¡Tu cuenta se ha creado correctamente!";
+            } else {
+
+                $errores[] = "Error al guardar: " . $insertar->error;
+            }
+
+            $insertar->close();
+        }
+
+        $consulta->close();
     }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="es">

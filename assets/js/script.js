@@ -10,6 +10,7 @@ if (telefono) {
     });
 }
 
+
 const formularioRegistro = document.getElementById("registroForm");
 
 if (formularioRegistro) {
@@ -43,14 +44,6 @@ if (formularioRegistro) {
 
             return;
         }
-
-        // Evitar el envío hasta integrar el sistema de registro
-        event.preventDefault();
-
-        mensaje.textContent =
-            "¡Validación completada! El formulario está listo para integrarse con el sistema de registro.";
-
-        mensaje.classList.add("mensaje-exito");
 
     });
 

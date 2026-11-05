@@ -1,7 +1,7 @@
 <footer class="footer">
 
     <div class="container">
-        <h3>PetConnect 🐾</h3>
+        <h3>PetConnect</h3>
 
         <p>
             Ayudando a reunir mascotas con sus familias.

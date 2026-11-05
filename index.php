@@ -44,13 +44,27 @@ require_once __DIR__ . '/config/app.php';
 
                     <div class="hero-buttons">
 
-                        <a href="pages/registro.php" class="btn-primary">
-                            Crear una cuenta
-                        </a>
+                        <?php if (isset($_SESSION["id_usuario"])): ?>
 
-                        <a href="pages/login.php" class="btn-secondary">
-                            Iniciar sesión
-                        </a>
+                            <a href="<?php echo BASE_URL; ?>/pages/formularioM.php" class="btn-primary">
+                                Reportar mascota perdida
+                            </a>
+
+                            <a href="<?php echo BASE_URL; ?>/formularioE.php" class="btn-secondary">
+                                Reportar mascota encontrada
+                            </a>
+
+                        <?php else: ?>
+
+                            <a href="<?php echo BASE_URL; ?>/pages/registro.php" class="btn-primary">
+                                Crear una cuenta
+                            </a>
+
+                            <a href="<?php echo BASE_URL; ?>/pages/login.php" class="btn-secondary">
+                                Iniciar sesión
+                            </a>
+
+                        <?php endif; ?>
 
                     </div>
 
@@ -58,7 +72,7 @@ require_once __DIR__ . '/config/app.php';
 
                 <div class="hero-image">
                     <img
-                        src="assets/img/perro-principal.jpg"
+                        src="<?php echo BASE_URL; ?>/assets/img/perro-principal.jpg"
                         alt="Perro mirando a la cámara">
                 </div>
 

@@ -11,7 +11,7 @@ $provincias = obtenerProvincias($conexion);
 $filtros = [
     'reporte' => leerFiltro('reporte', ['perdida', 'encontrada']),
     'tipo' => leerFiltro('tipo', $tiposAnimal),
-    'color' => leerFiltro('color', $colores),
+    'color' => trim($_GET['color'] ?? ''),
     'sexo' => leerFiltro('sexo', $sexos),
     'tamano' => leerFiltro('tamano', $tamanos),
     'provincia' => leerFiltro('provincia', $provincias),
@@ -88,10 +88,12 @@ function opciones($lista, $seleccionado)
 
                 <div class="filtro-grupo">
                     <label for="color">Color</label>
-                    <select id="color" name="color">
-                        <option value="">Todos</option>
-                        <?php opciones($colores, $filtros['color']); ?>
-                    </select>
+                    <input
+                        type="text"
+                        id="color"
+                        name="color"
+                        value="<?php echo e($filtros['color']); ?>"
+                        placeholder="Ejemplo: Negro, blanco, café">
                 </div>
 
                 <div class="filtro-grupo">
@@ -184,13 +186,17 @@ function opciones($lista, $seleccionado)
                                     <li><strong>Tipo:</strong> <?php echo e($reporte['tipo_animal']); ?><?php echo !empty($reporte['raza']) ? ' · ' . e($reporte['raza']) : ''; ?></li>
                                     <li><strong>Color:</strong> <?php echo e($reporte['color']); ?></li>
                                     <li><strong>Sexo:</strong> <?php echo e($reporte['sexo']); ?></li>
-                                    <li><strong>Tamaño:</strong> <?php echo e($reporte['tamano'] ?? 'Sin dato'); ?></li>
+                                    <li><strong>Tamaño:</strong> <?php echo e($reporte['tamano'] ?: 'Sin especificar'); ?></li>
                                     <li><strong>Ubicación:</strong> <?php echo e($reporte['canton']); ?>, <?php echo e($reporte['provincia']); ?></li>
                                     <li><strong>Fecha:</strong> <?php echo formatearFecha($reporte['fecha_evento']); ?></li>
                                 </ul>
 
                                 <p class="mascota-descripcion">
-                                    <?php echo e($reporte['caracteristicas']); ?>
+                                    <?php
+                                    echo !empty($reporte['caracteristicas'])
+                                        ? e($reporte['caracteristicas'])
+                                        : 'Sin características adicionales.';
+                                    ?>
                                 </p>
 
                                 <p class="mascota-contacto">

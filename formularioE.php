@@ -1,64 +1,161 @@
 <?php
-session_start();
+require_once __DIR__ . '/config/app.php';
+require_once __DIR__ . '/config/database.php';
+
+if (!isset($_SESSION['id_usuario'])) {
+  header("Location: " . BASE_URL . "/pages/login.php");
+  exit;
+}
+
+$resultadoUbicaciones = $conexion->query(
+  "SELECT provincia, canton FROM ubicaciones ORDER BY provincia, canton"
+);
+
+$ubicaciones = [];
+
+while ($fila = $resultadoUbicaciones->fetch_assoc()) {
+  $ubicaciones[] = $fila;
+}
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulario encontrados</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar mascota encontrada | PetConnect</title>
+
+  <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/styles.css">
 </head>
+
 <body>
-    <header>
-     <h1> Reporte de mascotas</h1>
-        <nav>
-         <a href="perdidas.php">Mascotas perdidas</a>
-         <a href="encontradas.php">Mascotas encontradas</a>
-         <a href="administrar.php">Mis reportes</a>
-        </nav>
-    </header>
 
-    <main class="contenedor">
-      <h2>Registrar mascota encontrada</h2>
-      <p>Ayúdanos a encontrar a la familia de esta mascota.</p>
+  <?php include __DIR__ . '/includes/header.php'; ?>
 
-         <form action="guardar.php" method="POST" enctype="multipart/form-data">
+  <main class="contenedor formulario-reporte">
+    <div class="formulario-container">
 
-          <input type="hidden" name="tipo_reporte" value="Encontrada">
+      <div class="formulario-header">
+        <span class="formulario-icono">🐾</span>
+        <p class="tagline">Ayúdanos a reunir familias</p>
+        <h1>Registrar mascota encontrada</h1>
+        <p>Comparte la información de la mascota que encontraste para ayudarla a regresar a casa.</p>
+      </div>
 
-           <label>Nombre de la mascota:</label>
-           <input type="text" name="nombre" placeholder="Desconocido si no lo sabes">
+      <form class="formulario-mascota"
+        action="<?php echo BASE_URL; ?>/pages/guardar.php"
+        method="POST"
+        enctype="multipart/form-data">
 
-          <label>Tipo de animal:</label>
-            <select name="animal" required>
-              <option value="">Selecciona una opción</option>
-              <option value="Perro">Perro</option>
-              <option value="Gato">Gato</option>
-              <option value="Ave">Ave</option>
-              <option value="Otro">Otro</option>
-            </select>
+        <input type="hidden" name="tipo_reporte" value="encontrada">
 
-          <label>Características físicas:</label>
-          <textarea name="caracteristicas" placeholder="Color, tamaño, raza, señas particulares..." required></textarea>
+        <div class="campo-formulario">
+          <label for="nombre">Nombre de la mascota (si lo conoces)</label>
+          <input type="text" id="nombre" name="nombre"
+            maxlength="60" placeholder="Desconocido si no lo sabes">
+        </div>
 
-           <label>Fotografía de la mascota:</label>
-           <input type="file" name="fotografia" accept="image/*" required onchange="mostrarImagen(event)">
+        <div class="campo-formulario">
+          <label for="animal">Tipo de animal</label>
+          <select id="animal" name="animal" required>
+            <option value="">Selecciona una opción</option>
+            <option value="Perro">Perro</option>
+            <option value="Gato">Gato</option>
+            <option value="Ave">Ave</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
 
-           <img id="vistaPrevia" class="vista-previa" alt="Vista previa de la mascota">
+        <div class="campo-formulario">
+          <label for="raza">Raza</label>
+          <input type="text" id="raza" name="raza" maxlength="80">
+        </div>
 
-           <label>Fecha en que se encontró:</label>
-           <input type="date" name="fecha" required>
+        <div class="campo-formulario">
+          <label for="color">Color</label>
+          <input type="text" id="color" name="color"
+            maxlength="40" required>
+        </div>
 
-           <label>Ubicación donde se encontró:</label>
-            <input type="text" name="ubicacion" required>
+        <div class="campo-formulario">
+          <label for="sexo">Sexo</label>
+          <select id="sexo" name="sexo" required>
+            <option value="Desconocido">Desconocido</option>
+            <option value="Macho">Macho</option>
+            <option value="Hembra">Hembra</option>
+          </select>
+        </div>
 
-            <label>Teléfono de contacto:</label>
-           <input type="tel" name="contacto" required>
+        <div class="campo-formulario">
+          <label for="tamano">Tamaño</label>
+          <select id="tamano" name="tamano">
+            <option value="">No especificado</option>
+            <option value="Pequeño">Pequeño</option>
+            <option value="Mediano">Mediano</option>
+            <option value="Grande">Grande</option>
+          </select>
+        </div>
 
-           <button type="submit">Registrar mascota encontrada</button>
+        <div class="campo-formulario campo-completo">
+          <label for="caracteristicas">Características físicas</label>
+          <textarea id="caracteristicas" name="caracteristicas"
+            placeholder="Describe las señas particulares y otros detalles..."></textarea>
+        </div>
 
-        </form>
+        <div class="campo-formulario campo-completo">
+          <label for="fotografia">Fotografía de la mascota</label>
+          <input type="file" id="fotografia" name="fotografia"
+            accept="image/jpeg,image/png,image/webp" required>
+          <small>Formatos permitidos: JPG, PNG o WEBP. Máximo 5 MB.</small>
+        </div>
+
+        <div class="campo-formulario">
+          <label for="fecha">Fecha en que se encontró</label>
+          <input type="date" id="fecha" name="fecha" required>
+        </div>
+
+        <div class="campo-formulario">
+          <label for="ubicacion">Provincia y cantón</label>
+          <select id="ubicacion" name="ubicacion" required>
+            <option value="">Selecciona una ubicación</option>
+
+            <?php foreach ($ubicaciones as $ubicacion): ?>
+              <option value="<?php echo htmlspecialchars(
+                                $ubicacion['provincia'] . '|' . $ubicacion['canton'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                              ); ?>">
+                <?php echo htmlspecialchars(
+                  $ubicacion['provincia'] . ' - ' . $ubicacion['canton'],
+                  ENT_QUOTES,
+                  'UTF-8'
+                ); ?>
+              </option>
+            <?php endforeach; ?>
+
+          </select>
+        </div>
+
+        <div class="campo-formulario campo-completo">
+          <label for="direccion_detalle">Dirección o referencia adicional</label>
+          <input type="text" id="direccion_detalle"
+            name="direccion_detalle" maxlength="255"
+            placeholder="Ejemplo: cerca del parque central">
+        </div>
+
+        <div class="campo-completo">
+          <button type="submit" class="btn-formulario">
+            Registrar mascota encontrada
+          </button>
+        </div>
+
+      </form>
+    </div>
   </main>
+
+  <?php include __DIR__ . '/includes/footer.php'; ?>
+
 </body>
+
 </html>

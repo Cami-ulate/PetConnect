@@ -1,5 +1,7 @@
 <?php
+
 require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/database.php';
 
 $errores = [];
 $mensajeExito = "";
@@ -19,14 +21,52 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (empty($errores)) {
 
-        $mensajeExito = "Los datos fueron validados correctamente. "
-            . "El inicio de sesión está listo para conectarse con la base de datos.";
+        $consulta = $conexion->prepare(
+            "SELECT id_usuario, nombre, correo, password_hash
+             FROM usuarios
+             WHERE correo = ?"
+        );
 
-        // Todavía no se comprueban las credenciales.
-        // Esto se realizará cuando esté disponible la conexión con MySQL.
+        $consulta->bind_param("s", $correo);
+        $consulta->execute();
+        $consulta->store_result();
+
+        if ($consulta->num_rows === 1) {
+
+            $passwordHash = '';
+            $consulta->bind_result(
+                $idUsuario,
+                $nombreUsuario,
+                $correoUsuario,
+                $passwordHash
+            );
+
+            if (
+                $consulta->fetch() && !empty($passwordHash) &&
+                password_verify($password, $passwordHash)
+            ) {
+                session_regenerate_id(true);
+                
+                $_SESSION["id_usuario"] = $idUsuario;
+                $_SESSION["nombre"] = $nombreUsuario;
+                $_SESSION["correo"] = $correoUsuario;
+
+                $consulta->close();
+
+                header("Location: " . BASE_URL . "/index.php");
+                exit;
+            } else {
+                $errores[] = "Correo electrónico o contraseña incorrectos.";
+            }
+        } else {
+            $errores[] = "Correo electrónico o contraseña incorrectos.";
+        }
+
+        $consulta->close();
     }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="es">

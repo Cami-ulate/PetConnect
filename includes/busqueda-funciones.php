@@ -1,9 +1,21 @@
+
 <?php
 
 // Funciones de la página de búsqueda
 
 // Opciones fijas de los filtros
-$colores = ['Negro', 'Blanco', 'Café', 'Gris', 'Amarillo', 'Verde', 'Atigrado', 'Manchado', 'Tricolor'];
+$colores = [
+    'Negro',
+    'Blanco',
+    'Café',
+    'Gris',
+    'Amarillo',
+    'Verde',
+    'Atigrado',
+    'Manchado',
+    'Tricolor'
+];
+
 $sexos = ['Macho', 'Hembra', 'Desconocido'];
 $tamanos = ['Pequeño', 'Mediano', 'Grande'];
 
@@ -24,17 +36,33 @@ function leerFiltro($nombre, $opciones)
 // Tipos de animal guardados en la base de datos
 function obtenerTiposAnimal($conexion)
 {
-    $resultado = $conexion->query("SELECT nombre FROM tipos_animal ORDER BY id_tipo");
+    $resultado = $conexion->query(
+        "SELECT nombre FROM tipos_animal ORDER BY id_tipo"
+    );
 
-    return array_column($resultado->fetchAll(), 'nombre');
+    $tipos = [];
+
+    while ($fila = $resultado->fetch_assoc()) {
+        $tipos[] = $fila['nombre'];
+    }
+
+    return $tipos;
 }
 
 // Provincias guardadas en la base de datos
 function obtenerProvincias($conexion)
 {
-    $resultado = $conexion->query("SELECT DISTINCT provincia FROM ubicaciones ORDER BY provincia");
+    $resultado = $conexion->query(
+        "SELECT DISTINCT provincia FROM ubicaciones ORDER BY provincia"
+    );
 
-    return array_column($resultado->fetchAll(), 'provincia');
+    $provincias = [];
+
+    while ($fila = $resultado->fetch_assoc()) {
+        $provincias[] = $fila['provincia'];
+    }
+
+    return $provincias;
 }
 
 // Busca los reportes activos según los filtros
@@ -45,10 +73,10 @@ function buscarReportes($conexion, $filtros)
                    t.nombre AS tipo_animal, u.provincia, u.canton,
                    us.nombre AS contacto, us.telefono
             FROM reportes r
-            JOIN mascotas m     ON m.id_mascota = r.id_mascota
+            JOIN mascotas m ON m.id_mascota = r.id_mascota
             JOIN tipos_animal t ON t.id_tipo = m.id_tipo
-            JOIN ubicaciones u  ON u.id_ubicacion = r.id_ubicacion
-            JOIN usuarios us    ON us.id_usuario = r.id_usuario
+            JOIN ubicaciones u ON u.id_ubicacion = r.id_ubicacion
+            JOIN usuarios us ON us.id_usuario = r.id_usuario
             WHERE r.estado = 'activo'";
 
     $parametros = [];
@@ -86,10 +114,29 @@ function buscarReportes($conexion, $filtros)
 
     $sql .= " ORDER BY r.fecha_evento DESC";
 
+    // Preparar consulta con MySQLi
     $consulta = $conexion->prepare($sql);
-    $consulta->execute($parametros);
 
-    return $consulta->fetchAll();
+    // Asociar los parámetros seleccionados
+    if (!empty($parametros)) {
+        $tipos = str_repeat('s', count($parametros));
+        $referencias = [];
+
+        foreach ($parametros as $indice => $valor) {
+            $referencias[$indice] = &$parametros[$indice];
+        }
+
+        $consulta->bind_param($tipos, ...$referencias);
+    }
+
+    $consulta->execute();
+
+    $resultado = $consulta->get_result();
+    $reportes = $resultado->fetch_all(MYSQLI_ASSOC);
+
+    $consulta->close();
+
+    return $reportes;
 }
 
 // Ícono de cada animal (si el reporte no tiene foto)
@@ -109,3 +156,5 @@ function formatearFecha($fecha)
 {
     return date('d/m/Y', strtotime($fecha));
 }
+
+?>
