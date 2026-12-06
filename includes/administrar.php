@@ -1,49 +1,94 @@
 <?php
+
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/funciones.php';
 
-// Verificar que el usuario haya iniciado sesión
+// ==========================================
+// VERIFICAR SESIÓN
+// ==========================================
+
 if (!isset($_SESSION['id_usuario'])) {
     header("Location: " . BASE_URL . "/pages/login.php");
     exit;
 }
 
-// Obtener los reportes del usuario actual
 $idUsuario = (int) $_SESSION['id_usuario'];
 
-$sql = "SELECT r.id_reporte, r.tipo_reporte, r.fecha_evento,
-               r.ruta_foto, r.estado,
-               m.nombre, m.raza, m.color, m.sexo, m.tamano, m.caracteristicas,
-               t.nombre AS tipo_animal,
-               u.provincia, u.canton
+$reportes = [];
+$errorConsulta = false;
+
+
+// ==========================================
+// CONSULTAR REPORTES DEL USUARIO
+// ==========================================
+
+$sql = "SELECT
+            r.id_reporte,
+            r.tipo_reporte,
+            r.fecha_evento,
+            r.ruta_foto,
+            r.estado,
+            m.nombre,
+            m.raza,
+            m.color,
+            m.sexo,
+            m.tamano,
+            m.caracteristicas,
+            t.nombre AS tipo_animal,
+            u.provincia,
+            u.canton
         FROM reportes r
-        JOIN mascotas m ON m.id_mascota = r.id_mascota
-        JOIN tipos_animal t ON t.id_tipo = m.id_tipo
-        JOIN ubicaciones u ON u.id_ubicacion = r.id_ubicacion
+        INNER JOIN mascotas m
+            ON m.id_mascota = r.id_mascota
+        INNER JOIN tipos_animal t
+            ON t.id_tipo = m.id_tipo
+        INNER JOIN ubicaciones u
+            ON u.id_ubicacion = r.id_ubicacion
         WHERE r.id_usuario = ?
         ORDER BY r.fecha_publicacion DESC";
 
-$consulta = $conexion->prepare($sql);
-$consulta->bind_param("i", $idUsuario);
-$consulta->execute();
+try {
 
-$resultado = $consulta->get_result();
-$reportes = $resultado->fetch_all(MYSQLI_ASSOC);
+    $consulta = $conexion->prepare($sql);
 
-$consulta->close();
+    $consulta->bind_param("i", $idUsuario);
+
+    $consulta->execute();
+
+    $resultado = $consulta->get_result();
+
+    $reportes = $resultado->fetch_all(MYSQLI_ASSOC);
+
+    $consulta->close();
+} catch (mysqli_sql_exception $error) {
+
+    error_log(
+        "Error al consultar reportes de usuario: " .
+            $error->getMessage()
+    );
+
+    $errorConsulta = true;
+}
+
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Mis reportes | PetConnect</title>
 
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/styles.css">
+    <link rel="stylesheet"
+        href="<?php echo BASE_URL; ?>/assets/css/styles.css">
+
+    <link rel="stylesheet"
+        href="<?php echo BASE_URL; ?>/assets/css/mis-reportes.css">
+
 </head>
 
 <body>
@@ -56,7 +101,10 @@ $consulta->close();
 
             <h2>Mis reportes</h2>
 
-            <p>Desde aquí puedes consultar los reportes que has publicado.</p>
+            <p>
+                Desde aquí puedes consultar los reportes
+                que has publicado en PetConnect.
+            </p>
 
             <div class="acciones-reportes">
 
@@ -64,7 +112,7 @@ $consulta->close();
                     + Registrar mascota perdida
                 </a>
 
-                <a href="<?php echo BASE_URL; ?>/formularioE.php">
+                <a href="<?php echo BASE_URL; ?>/pages/formularioE.php">
                     + Registrar mascota encontrada
                 </a>
 
@@ -72,92 +120,152 @@ $consulta->close();
 
         </div>
 
-        <?php if (empty($reportes)): ?>
 
-            <p>No tienes reportes registrados todavía.</p>
+        <?php if ($errorConsulta): ?>
+
+            <div class="mensaje-formulario mensaje-error">
+
+                <p>
+                    No fue posible cargar tus reportes.
+                    Inténtalo nuevamente.
+                </p>
+
+            </div>
+
+
+        <?php elseif (empty($reportes)): ?>
+
+            <div class="mensaje-vacio">
+
+                <h3>¡Todavía no tienes reportes!</h3>
+
+                <p>
+                    Cuando publiques una mascota perdida o encontrada,
+                    aparecerá aquí.
+                </p>
+
+            </div>
+
 
         <?php else: ?>
 
-            <div class="reportes">
+            <section class="mis-reportes-grid" aria-label="Tus reportes publicados">
 
                 <?php foreach ($reportes as $reporte): ?>
 
-                    <article class="tarjeta">
+                    <?php
+                    $tipoReporte = strtolower(trim($reporte['tipo_reporte'] ?? ''));
+                    $claseTipo = (strpos($tipoReporte, 'perdid') !== false)
+                        ? 'etiqueta-perdida'
+                        : 'etiqueta-encontrada';
 
-                        <?php if (!empty($reporte['ruta_foto'])): ?>
-                            <img
-                                src="<?php echo BASE_URL . '/' . escapar($reporte['ruta_foto']); ?>"
-                                alt="Fotografía de la mascota">
-                        <?php else: ?>
-                            <p>Sin fotografía disponible.</p>
-                        <?php endif; ?>
+                    $estadoReporte = strtolower(trim($reporte['estado'] ?? ''));
+                    $claseEstado = (strpos($estadoReporte, 'resuelt') !== false)
+                        ? 'estado-resuelto'
+                        : ((strpos($estadoReporte, 'cerrad') !== false)
+                            ? 'estado-cerrado'
+                            : 'estado-activo');
 
-                        <h3>
-                            <?php
-                            echo !empty($reporte['nombre'])
-                                ? escapar($reporte['nombre'])
-                                : 'Sin nombre';
-                            ?>
-                        </h3>
+                    $nombreMascota = !empty($reporte['nombre'])
+                        ? $reporte['nombre']
+                        : 'Sin nombre';
 
-                        <p>
-                            <strong>Reporte:</strong>
-                            <?php echo escapar($reporte['tipo_reporte']); ?>
-                        </p>
+                    $fechaReporte = !empty($reporte['fecha_evento'])
+                        ? date('d/m/Y', strtotime($reporte['fecha_evento']))
+                        : 'Sin fecha';
 
-                        <p>
-                            <strong>Animal:</strong>
-                            <?php echo escapar($reporte['tipo_animal']); ?>
-                        </p>
+                    $ubicacionReporte = trim(
+                        ($reporte['canton'] ?? '') . ', ' .
+                            ($reporte['provincia'] ?? ''),
+                        ' ,'
+                    );
+                    ?>
 
-                        <p>
-                            <strong>Raza:</strong>
-                            <?php echo escapar($reporte['raza'] ?? 'No especificada'); ?>
-                        </p>
+                    <article class="reporte-card">
 
-                        <p>
-                            <strong>Color:</strong>
-                            <?php echo escapar($reporte['color']); ?>
-                        </p>
+                        <div class="reporte-card-foto">
+                            <?php if (!empty($reporte['ruta_foto'])): ?>
+                                <img
+                                    src="<?php echo BASE_URL . '/' . escapar($reporte['ruta_foto']); ?>"
+                                    alt="Fotografía de <?php echo escapar($nombreMascota); ?>"
+                                    loading="lazy">
+                            <?php else: ?>
+                                <div class="reporte-sin-foto">
+                                    <span aria-hidden="true">🐾</span>
+                                    <span>Fotografía no disponible</span>
+                                </div>
+                            <?php endif; ?>
 
-                        <p>
-                            <strong>Sexo:</strong>
-                            <?php echo escapar($reporte['sexo']); ?>
-                        </p>
+                            <span class="reporte-tipo <?php echo $claseTipo; ?>">
+                                <?php echo escapar($reporte['tipo_reporte']); ?>
+                            </span>
+                        </div>
 
-                        <p>
-                            <strong>Tamaño:</strong>
-                            <?php echo escapar($reporte['tamano'] ?? 'Sin dato'); ?>
-                        </p>
+                        <div class="reporte-card-contenido">
 
-                        <p>
-                            <strong>Fecha:</strong>
-                            <?php echo escapar(date('d/m/Y', strtotime($reporte['fecha_evento']))); ?>
-                        </p>
+                            <div class="reporte-card-cabecera">
+                                <div>
+                                    <span class="reporte-card-sobretitulo">Mascota reportada</span>
+                                    <h3><?php echo escapar($nombreMascota); ?></h3>
+                                </div>
+                                <span class="reporte-estado <?php echo $claseEstado; ?>">
+                                    <?php echo escapar($reporte['estado']); ?>
+                                </span>
+                            </div>
 
-                        <p>
-                            <strong>Ubicación:</strong>
-                            <?php echo escapar($reporte['canton'] . ', ' . $reporte['provincia']); ?>
-                        </p>
+                            <div class="reporte-datos-grid">
+                                <div class="reporte-dato">
+                                    <span>Animal</span>
+                                    <strong><?php echo escapar($reporte['tipo_animal']); ?></strong>
+                                </div>
+                                <div class="reporte-dato">
+                                    <span>Raza</span>
+                                    <strong><?php echo escapar($reporte['raza'] ?: 'No especificada'); ?></strong>
+                                </div>
+                                <div class="reporte-dato">
+                                    <span>Color</span>
+                                    <strong><?php echo escapar($reporte['color'] ?: 'No especificado'); ?></strong>
+                                </div>
+                                <div class="reporte-dato">
+                                    <span>Sexo</span>
+                                    <strong><?php echo escapar($reporte['sexo'] ?: 'No especificado'); ?></strong>
+                                </div>
+                                <div class="reporte-dato">
+                                    <span>Tamaño</span>
+                                    <strong><?php echo escapar($reporte['tamano'] ?: 'No especificado'); ?></strong>
+                                </div>
+                                <div class="reporte-dato">
+                                    <span>Fecha del reporte</span>
+                                    <strong><?php echo escapar($fechaReporte); ?></strong>
+                                </div>
+                            </div>
 
-                        <p>
-                            <strong>Estado:</strong>
-                            <?php echo escapar($reporte['estado']); ?>
-                        </p>
+                            <div class="reporte-card-ubicacion">
+                                <span aria-hidden="true">⌖</span>
+                                <div>
+                                    <span>Ubicación</span>
+                                    <strong><?php echo escapar($ubicacionReporte ?: 'No especificada'); ?></strong>
+                                </div>
+                            </div>
 
-                        <p>
-                            <strong>Características:</strong>
-                            <?php echo escapar($reporte['caracteristicas'] ?? 'Sin características adicionales.'); ?>
-                        </p>
+                            <div class="reporte-card-caracteristicas">
+                                <span>Características</span>
+                                <p><?php echo escapar($reporte['caracteristicas'] ?: 'Sin características adicionales.'); ?></p>
+                            </div>
 
+                        </div>
                     </article>
 
                 <?php endforeach; ?>
 
-            </div>
+            </section>
 
         <?php endif; ?>
 
     </main>
 
     <?php include __DIR__ . '/footer.php'; ?>
+
+</body>
+
+</html>

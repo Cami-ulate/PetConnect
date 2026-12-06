@@ -1,9 +1,7 @@
 
 <?php
 
-// Funciones de la página de búsqueda
 
-// Opciones fijas de los filtros
 $colores = [
     'Negro',
     'Blanco',
@@ -17,131 +15,289 @@ $colores = [
 ];
 
 $sexos = ['Macho', 'Hembra', 'Desconocido'];
+
 $tamanos = ['Pequeño', 'Mediano', 'Grande'];
 
-// Limpia el texto antes de mostrarlo
+
+
 function e($texto)
 {
-    return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(
+        (string) $texto,
+        ENT_QUOTES,
+        'UTF-8'
+    );
 }
 
-// Lee un filtro de la URL
+
 function leerFiltro($nombre, $opciones)
 {
-    $valor = trim($_GET[$nombre] ?? '');
+    $valor = $_GET[$nombre] ?? '';
 
-    return in_array($valor, $opciones, true) ? $valor : '';
+    if (!is_string($valor)) {
+        return '';
+    }
+
+    $valor = trim($valor);
+
+    return in_array($valor, $opciones, true)
+        ? $valor
+        : '';
 }
 
-// Tipos de animal guardados en la base de datos
+
+
 function obtenerTiposAnimal($conexion)
 {
-    $resultado = $conexion->query(
-        "SELECT nombre FROM tipos_animal ORDER BY id_tipo"
-    );
-
     $tipos = [];
 
-    while ($fila = $resultado->fetch_assoc()) {
-        $tipos[] = $fila['nombre'];
+    try {
+
+        $resultado = $conexion->query(
+            "SELECT nombre
+             FROM tipos_animal
+             ORDER BY id_tipo"
+        );
+
+        while ($fila = $resultado->fetch_assoc()) {
+            $tipos[] = $fila['nombre'];
+        }
+
+        $resultado->free();
+    } catch (mysqli_sql_exception $error) {
+
+        error_log(
+            "Error al obtener tipos de animal: " .
+                $error->getMessage()
+        );
     }
 
     return $tipos;
 }
 
-// Provincias guardadas en la base de datos
+
+
 function obtenerProvincias($conexion)
 {
-    $resultado = $conexion->query(
-        "SELECT DISTINCT provincia FROM ubicaciones ORDER BY provincia"
-    );
-
     $provincias = [];
 
-    while ($fila = $resultado->fetch_assoc()) {
-        $provincias[] = $fila['provincia'];
+    try {
+
+        $resultado = $conexion->query(
+            "SELECT DISTINCT provincia
+             FROM ubicaciones
+             ORDER BY provincia"
+        );
+
+        while ($fila = $resultado->fetch_assoc()) {
+            $provincias[] = $fila['provincia'];
+        }
+
+        $resultado->free();
+    } catch (mysqli_sql_exception $error) {
+
+        error_log(
+            "Error al obtener provincias: " .
+                $error->getMessage()
+        );
     }
 
     return $provincias;
 }
 
-// Busca los reportes activos según los filtros
-function buscarReportes($conexion, $filtros)
+
+
+function buscarReportes($conexion, $filtros, $mostrarContacto = false)
 {
-    $sql = "SELECT r.id_reporte, r.tipo_reporte, r.fecha_evento, r.ruta_foto,
-                   m.nombre, m.raza, m.color, m.sexo, m.tamano, m.caracteristicas,
-                   t.nombre AS tipo_animal, u.provincia, u.canton,
-                   us.nombre AS contacto, us.telefono
+
+
+    $mostrarContacto = (
+        $mostrarContacto === true &&
+        isset($_SESSION['id_usuario']) &&
+        isset($_SESSION['rol']) &&
+        $_SESSION['rol'] === 'administrador'
+    );
+
+
+
+    $sql = "SELECT
+
+                r.id_reporte,
+                r.id_usuario,
+                r.tipo_reporte,
+                r.fecha_evento,
+                r.ruta_foto,
+
+                m.nombre,
+                m.raza,
+                m.color,
+                m.sexo,
+                m.tamano,
+                m.caracteristicas,
+
+                t.nombre AS tipo_animal,
+
+                u.provincia,
+                u.canton";
+
+
+
+    if ($mostrarContacto) {
+
+        $sql .= ",
+                us.nombre AS contacto,
+                us.telefono,
+                us.correo AS correo_contacto";
+    }
+
+
+
+    $sql .= "
             FROM reportes r
-            JOIN mascotas m ON m.id_mascota = r.id_mascota
-            JOIN tipos_animal t ON t.id_tipo = m.id_tipo
-            JOIN ubicaciones u ON u.id_ubicacion = r.id_ubicacion
-            JOIN usuarios us ON us.id_usuario = r.id_usuario
+
+            INNER JOIN mascotas m
+                ON m.id_mascota = r.id_mascota
+
+            INNER JOIN tipos_animal t
+                ON t.id_tipo = m.id_tipo
+
+            INNER JOIN ubicaciones u
+                ON u.id_ubicacion = r.id_ubicacion";
+
+
+
+    if ($mostrarContacto) {
+
+        $sql .= "
+            INNER JOIN usuarios us
+                ON us.id_usuario = r.id_usuario";
+    }
+
+
+
+    $sql .= "
             WHERE r.estado = 'activo'";
+
 
     $parametros = [];
 
-    // Cada filtro se agrega solo si se eligió
-    if ($filtros['reporte'] !== '') {
+
+    if (!empty($filtros['reporte'])) {
+
         $sql .= " AND r.tipo_reporte = ?";
+
         $parametros[] = $filtros['reporte'];
     }
 
-    if ($filtros['tipo'] !== '') {
+
+    if (!empty($filtros['tipo'])) {
+
         $sql .= " AND t.nombre = ?";
+
         $parametros[] = $filtros['tipo'];
     }
 
-    if ($filtros['color'] !== '') {
-        $sql .= " AND m.color = ?";
-        $parametros[] = $filtros['color'];
+
+    if (!empty($filtros['color'])) {
+
+        $sql .= " AND m.color LIKE ?";
+
+        $parametros[] = '%' . $filtros['color'] . '%';
     }
 
-    if ($filtros['sexo'] !== '') {
+
+    if (!empty($filtros['sexo'])) {
+
         $sql .= " AND m.sexo = ?";
+
         $parametros[] = $filtros['sexo'];
     }
 
-    if ($filtros['tamano'] !== '') {
+
+    if (!empty($filtros['tamano'])) {
+
         $sql .= " AND m.tamano = ?";
+
         $parametros[] = $filtros['tamano'];
     }
 
-    if ($filtros['provincia'] !== '') {
+
+    if (!empty($filtros['provincia'])) {
+
         $sql .= " AND u.provincia = ?";
+
         $parametros[] = $filtros['provincia'];
     }
 
-    $sql .= " ORDER BY r.fecha_evento DESC";
 
-    // Preparar consulta con MySQLi
-    $consulta = $conexion->prepare($sql);
+    if (!empty($filtros['raza'])) {
 
-    // Asociar los parámetros seleccionados
-    if (!empty($parametros)) {
-        $tipos = str_repeat('s', count($parametros));
-        $referencias = [];
+        $sql .= " AND m.raza LIKE ?";
 
-        foreach ($parametros as $indice => $valor) {
-            $referencias[$indice] = &$parametros[$indice];
-        }
-
-        $consulta->bind_param($tipos, ...$referencias);
+        $parametros[] = '%' . $filtros['raza'] . '%';
     }
 
-    $consulta->execute();
 
-    $resultado = $consulta->get_result();
-    $reportes = $resultado->fetch_all(MYSQLI_ASSOC);
+    if (!empty($filtros['canton'])) {
 
-    $consulta->close();
+        $sql .= " AND u.canton LIKE ?";
 
-    return $reportes;
+        $parametros[] = '%' . $filtros['canton'] . '%';
+    }
+
+
+    $sql .= " ORDER BY r.fecha_evento DESC";
+
+
+
+    try {
+
+        $consulta = $conexion->prepare($sql);
+
+
+
+        if (!empty($parametros)) {
+
+            $tipos = str_repeat('s', count($parametros));
+
+            $referencias = [];
+
+            foreach ($parametros as $indice => $valor) {
+
+                $referencias[$indice] = &$parametros[$indice];
+            }
+
+            $consulta->bind_param($tipos, ...$referencias);
+        }
+
+
+        $consulta->execute();
+
+        $resultado = $consulta->get_result();
+
+        $reportes = $resultado->fetch_all(MYSQLI_ASSOC);
+
+        $resultado->free();
+
+        $consulta->close();
+
+        return $reportes;
+    } catch (mysqli_sql_exception $error) {
+
+        error_log(
+            "Error al ejecutar búsqueda de reportes: " .
+                $error->getMessage()
+        );
+
+        return [];
+    }
 }
 
-// Ícono de cada animal (si el reporte no tiene foto)
+
+
 function iconoAnimal($tipo)
 {
+
     $iconos = [
         'Perro' => '🐶',
         'Gato' => '🐱',
@@ -151,10 +307,22 @@ function iconoAnimal($tipo)
     return $iconos[$tipo] ?? '🐾';
 }
 
-// Fecha en formato dd/mm/aaaa
+
+
 function formatearFecha($fecha)
 {
-    return date('d/m/Y', strtotime($fecha));
+
+    if (empty($fecha)) {
+        return 'Sin fecha';
+    }
+
+    $marcaTiempo = strtotime($fecha);
+
+    if ($marcaTiempo === false) {
+        return 'Sin fecha';
+    }
+
+    return date('d/m/Y', $marcaTiempo);
 }
 
 ?>

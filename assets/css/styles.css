@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -809,5 +808,404 @@ body {
 
     .acciones-reportes a {
         text-align: center;
+    }
+}
+
+/* ======================================================
+   PETCONNECT - ENCABEZADO Y PIE GLOBAL
+   Un solo bloque compartido por todas las páginas
+====================================================== */
+
+:root {
+    --pc-navy: #183B4E;
+    --pc-teal: #267C78;
+    --pc-orange: #F2A65A;
+    --pc-cream: #F7F5F0;
+    --pc-white: #FFFFFF;
+    --pc-muted: #718087;
+}
+
+/* Contenedor compartido */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* HEADER */
+.site-header {
+    display: block;
+    width: 100%;
+    position: relative;
+    z-index: 100;
+    background: var(--pc-white);
+    border-bottom: 1px solid rgba(24, 59, 78, 0.09);
+}
+
+.site-navbar {
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    text-decoration: none;
+}
+
+.brand-logo {
+    display: block;
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+    max-height: 64px;
+    object-fit: contain;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+.site-nav .nav-link {
+    display: inline-block;
+    color: var(--pc-navy);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.site-nav .nav-link:hover,
+.site-nav .nav-link:focus-visible {
+    color: var(--pc-teal);
+}
+
+.site-nav .nav-admin {
+    color: var(--pc-teal);
+    font-weight: 700;
+}
+
+.nav-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--pc-navy);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.user-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: var(--pc-teal);
+}
+
+.nav-saludo {
+    overflow-wrap: anywhere;
+}
+
+.site-nav .nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border: 1px solid var(--pc-navy);
+    border-radius: 7px;
+    background: var(--pc-navy);
+    color: var(--pc-white);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.site-nav .nav-button:hover,
+.site-nav .nav-button:focus-visible {
+    background: var(--pc-teal);
+    border-color: var(--pc-teal);
+    color: var(--pc-white);
+}
+
+.site-nav .nav-button-outline {
+    background: transparent;
+    color: var(--pc-navy);
+    border-color: rgba(24, 59, 78, 0.3);
+}
+
+.site-nav .nav-button-outline:hover,
+.site-nav .nav-button-outline:focus-visible {
+    background: var(--pc-navy);
+    border-color: var(--pc-navy);
+    color: var(--pc-white);
+}
+
+/* FOOTER */
+.site-footer {
+    width: 100%;
+    margin-top: 0;
+    padding: 60px 0 0;
+    background: var(--pc-navy);
+    color: var(--pc-white);
+}
+
+.footer-main {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1.3fr 1.2fr;
+    gap: 38px;
+    padding-bottom: 45px;
+}
+
+.footer-brand {
+    max-width: 300px;
+}
+
+.footer-logo {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 7px 10px;
+    background: var(--pc-white);
+    border-radius: 8px;
+}
+
+.footer-logo img {
+    display: block;
+    width: 170px;
+    max-width: 100%;
+    height: auto;
+    max-height: 58px;
+    object-fit: contain;
+}
+
+.footer-brand p,
+.footer-message p {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.footer-column h3,
+.footer-message h3 {
+    margin-bottom: 7px;
+    color: var(--pc-white);
+    font-size: 15px;
+}
+
+.footer-column a {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-column a:hover,
+.footer-column a:focus-visible {
+    color: var(--pc-orange);
+}
+
+.footer-message {
+    padding-left: 18px;
+    border-left: 2px solid var(--pc-teal);
+}
+
+.footer-accent {
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-bottom: 18px;
+    border-radius: 5px;
+    background: var(--pc-orange);
+}
+
+.footer-message h3 {
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.footer-bottom {
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.footer-bottom .copyright {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+}
+
+.footer-tagline {
+    color: var(--pc-orange);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* RESPONSIVE GLOBAL */
+@media (max-width: 1000px) {
+    .site-navbar {
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        gap: 16px;
+    }
+
+    .site-nav {
+        justify-content: center;
+        gap: 16px 20px;
+    }
+
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        width: 92%;
+    }
+
+    .brand-logo {
+        width: 165px;
+        max-height: 56px;
+    }
+
+    .site-nav {
+        justify-content: center;
+        gap: 12px 16px;
+    }
+
+    .site-nav .nav-link {
+        font-size: 12px;
+    }
+
+    .nav-user {
+        padding-left: 0;
+    }
+
+    .site-nav .nav-button {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 20px;
+    }
+
+    .footer-brand,
+    .footer-message {
+        grid-column: 1 / -1;
+        max-width: 100%;
+    }
+
+    .footer-message {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        justify-content: center;
+        padding: 20px 0;
+        text-align: center;
+    }
+}
+
+@media (max-width: 380px) {
+    .footer-main {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==================================================
+   ICONO DE MENSAJES EN LA NAVEGACIÓN
+================================================== */
+.site-nav .nav-messages-icon {
+    position: relative;
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    color: var(--pc-navy);
+    background: #F7F5F0;
+    border: 1px solid rgba(24, 59, 78, 0.12);
+    border-radius: 50%;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease,
+        border-color 0.2s ease, transform 0.2s ease;
+}
+
+.site-nav .nav-messages-icon svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+}
+
+.site-nav .nav-messages-icon:hover,
+.site-nav .nav-messages-icon:focus-visible {
+    color: #FFFFFF;
+    background: var(--pc-teal);
+    border-color: var(--pc-teal);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.nav-messages-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: flex;
+    min-width: 19px;
+    height: 19px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    color: #FFFFFF;
+    background: #D94A4A;
+    border: 2px solid #FFFFFF;
+    border-radius: 999px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+@media (max-width: 768px) {
+    .site-nav .nav-messages-icon {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
     }
 }

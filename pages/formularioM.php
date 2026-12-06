@@ -7,6 +7,10 @@ if (!isset($_SESSION['id_usuario'])) {
     exit;
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $resultadoUbicaciones = $conexion->query(
     "SELECT provincia, canton FROM ubicaciones ORDER BY provincia, canton"
 );
@@ -47,7 +51,13 @@ while ($fila = $resultadoUbicaciones->fetch_assoc()) {
                 method="POST"
                 enctype="multipart/form-data">
 
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+
                 <input type="hidden" name="tipo_reporte" value="perdida">
+
 
                 <div class="campo-formulario">
                     <label for="nombre">Nombre de la mascota</label>

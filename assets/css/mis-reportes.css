@@ -1,0 +1,346 @@
+body:has(.mis-reportes-grid),
+body:has(.mensaje-vacio) {
+    background: #F7F5F0;
+}
+
+body:has(.mis-reportes-grid) main.container,
+body:has(.mensaje-vacio) main.container {
+    width: min(1200px, 90%);
+    max-width: 1200px;
+    padding-top: 38px;
+    padding-bottom: 76px;
+}
+
+.encabezado-reportes {
+    margin: 0 0 30px;
+}
+
+.encabezado-reportes h2 {
+    color: #183B4E;
+    font-size: clamp(27px, 3vw, 34px);
+    font-weight: 750;
+    letter-spacing: -0.7px;
+    margin: 0 0 9px;
+}
+
+.encabezado-reportes > p {
+    color: #718087;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0 0 22px;
+}
+
+.acciones-reportes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.acciones-reportes a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 19px;
+    border: 1px solid #267C78;
+    border-radius: 8px;
+    background: #267C78;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.acciones-reportes a:hover {
+    background: #1D625F;
+    border-color: #1D625F;
+    transform: translateY(-1px);
+}
+
+/* Cuadrícula de tarjetas */
+.mis-reportes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    align-items: stretch;
+}
+
+/* Tarjeta */
+.reporte-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid rgba(24, 59, 78, .07);
+    border-radius: 16px;
+    box-shadow: 0 5px 22px rgba(24, 59, 78, .06);
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.reporte-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(24, 59, 78, .11);
+}
+
+/* Fotografía */
+.reporte-card-foto {
+    position: relative;
+    height: 225px;
+    flex: 0 0 225px;
+    overflow: hidden;
+    background: #E9EFEB;
+}
+
+.reporte-card-foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .35s ease;
+}
+
+.reporte-card:hover .reporte-card-foto img {
+    transform: scale(1.035);
+}
+
+.reporte-sin-foto {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #718087;
+    font-size: 12px;
+}
+
+.reporte-sin-foto span:first-child {
+    font-size: 42px;
+}
+
+/* Etiquetas */
+.reporte-tipo {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1;
+    text-transform: capitalize;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+.etiqueta-perdida {
+    background: #FCE7DC;
+    color: #9A4D2C;
+}
+
+.etiqueta-encontrada {
+    background: #DCEFE8;
+    color: #24685D;
+}
+
+/* Contenido */
+.reporte-card-contenido {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 21px 20px 20px;
+}
+
+.reporte-card-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #EDF0EC;
+}
+
+.reporte-card-sobretitulo {
+    display: block;
+    margin-bottom: 5px;
+    color: #8A9697;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.reporte-card-cabecera h3 {
+    margin: 0;
+    color: #183B4E;
+    font-size: 21px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.reporte-estado {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.estado-activo {
+    background: #E5F2EB;
+    color: #28704E;
+}
+
+.estado-resuelto {
+    background: #DDEFEA;
+    color: #24685D;
+}
+
+.estado-cerrado {
+    background: #F2E8E4;
+    color: #8A5548;
+}
+
+/* Datos */
+.reporte-datos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 13px;
+    padding: 19px 0;
+}
+
+.reporte-dato {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.reporte-dato span,
+.reporte-card-ubicacion span,
+.reporte-card-caracteristicas > span {
+    color: #8A9697;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.reporte-dato strong {
+    color: #344D56;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Ubicación y características */
+.reporte-card-ubicacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    background: #F4F7F3;
+}
+
+.reporte-card-ubicacion > span {
+    color: #267C78;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.reporte-card-ubicacion div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.reporte-card-ubicacion strong {
+    color: #344D56;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.reporte-card-caracteristicas {
+    margin-top: 16px;
+    padding-top: 15px;
+    border-top: 1px solid #EDF0EC;
+}
+
+.reporte-card-caracteristicas p {
+    margin: 6px 0 0;
+    color: #66777B;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+/* Estado vacío */
+.mensaje-vacio {
+    max-width: 760px;
+    margin: 35px auto 10px;
+    padding: 55px 25px;
+    border: 1px solid rgba(24, 59, 78, .07);
+    border-radius: 18px;
+    background: #FFFFFF;
+    text-align: center;
+    box-shadow: 0 5px 22px rgba(24, 59, 78, .05);
+}
+
+.mensaje-vacio h3 {
+    margin: 0 0 9px;
+    color: #183B4E;
+    font-size: 22px;
+}
+
+.mensaje-vacio p {
+    margin: 0;
+    color: #718087;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Responsive */
+@media (max-width: 1050px) {
+    .mis-reportes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    body:has(.mis-reportes-grid) main.container,
+    body:has(.mensaje-vacio) main.container {
+        width: 92%;
+        padding-top: 28px;
+        padding-bottom: 48px;
+    }
+
+    .mis-reportes-grid {
+        grid-template-columns: 1fr;
+        gap: 19px;
+    }
+
+    .reporte-card-foto {
+        height: 235px;
+        flex-basis: 235px;
+    }
+
+    .reporte-card-contenido {
+        padding: 19px 17px;
+    }
+
+    .acciones-reportes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acciones-reportes a {
+        width: 100%;
+    }
+}

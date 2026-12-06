@@ -23,3 +23,16 @@ desktop.ini
 
 # Configuración local de la base de datos
 /config/database.php
+
+# Copias de seguridad
+*.zip
+*.rar
+*.7z
+
+# Archivos de respaldo de bases de datos
+*.sql.zip
+*.dump
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

@@ -1,10 +1,14 @@
 <?php
-require_once __DIR__ . '/config/app.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['id_usuario'])) {
   header("Location: " . BASE_URL . "/pages/login.php");
   exit;
+}
+
+if (empty($_SESSION['csrf_token'])) {
+  $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 $resultadoUbicaciones = $conexion->query(
@@ -31,7 +35,7 @@ while ($fila = $resultadoUbicaciones->fetch_assoc()) {
 
 <body>
 
-  <?php include __DIR__ . '/includes/header.php'; ?>
+  <?php include __DIR__ . '/../includes/header.php'; ?>
 
   <main class="contenedor formulario-reporte">
     <div class="formulario-container">
@@ -43,12 +47,21 @@ while ($fila = $resultadoUbicaciones->fetch_assoc()) {
         <p>Comparte la información de la mascota que encontraste para ayudarla a regresar a casa.</p>
       </div>
 
+
       <form class="formulario-mascota"
         action="<?php echo BASE_URL; ?>/pages/guardar.php"
         method="POST"
         enctype="multipart/form-data">
 
-        <input type="hidden" name="tipo_reporte" value="encontrada">
+        <input
+          type="hidden"
+          name="csrf_token"
+          value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+
+        <input
+          type="hidden"
+          name="tipo_reporte"
+          value="encontrada">
 
         <div class="campo-formulario">
           <label for="nombre">Nombre de la mascota (si lo conoces)</label>
@@ -154,8 +167,8 @@ while ($fila = $resultadoUbicaciones->fetch_assoc()) {
     </div>
   </main>
 
-  <?php include __DIR__ . '/includes/footer.php'; ?>
+  <?php include __DIR__ . '/../includes/footer.php'; ?>
 
-</body>
+</body> 
 
 </html>
